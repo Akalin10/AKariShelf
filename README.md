@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/icon.png" alt="AKariShelf Icon" width="112" height="112" />
+<img src="docs/screenshots/logo-rounded.svg" alt="AKariShelf Icon" width="112" height="112" />
 
 # AKariShelf
 
