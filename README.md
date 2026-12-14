@@ -6,6 +6,8 @@
 
 为沉浸式小说阅读而设计。
 
+由 [@Akalin10](https://github.com/Akalin10) 创建与维护。
+
 ![iOS](https://img.shields.io/badge/iOS-15%2B-1c1c1e?style=flat-square&logo=apple)
 ![EPUB](https://img.shields.io/badge/Format-EPUB-0a84ff?style=flat-square)
 ![TXT](https://img.shields.io/badge/Format-TXT-34c759?style=flat-square)
