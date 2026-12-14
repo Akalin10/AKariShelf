@@ -1,4 +1,4 @@
-# 隐私政策（Privacy Policy）
+# 🔒 隐私政策（Privacy Policy）
 
 AKariShelf 坚持**本地优先、零遥测、无后台账号**的设计原则。
 

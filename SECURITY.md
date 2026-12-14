@@ -1,4 +1,4 @@
-# 安全政策（Security Policy）
+# 🛡️ 安全政策（Security Policy）
 
 ## 支持维护的版本
 
@@ -16,7 +16,10 @@
 
 ## 如何报告安全漏洞
 
-如果您发现 XSS 绕过、EPUB 解析安全隐患、API 密钥泄漏风险或其他安全问题，**请勿直接提交公开 Issue**。请通过以下任一私密渠道反馈：
+> [!IMPORTANT]
+> 如果您发现 XSS 绕过、EPUB 解析安全隐患、API 密钥泄漏风险或其他安全问题，**请勿直接提交公开 Issue**。
+
+请通过以下任一私密渠道反馈：
 
 1. **GitHub Security Advisories**（推荐）：在仓库页面点击 **Security → Advisories → Report a vulnerability**。
 2. 如无法使用 Advisories，请在提交简短标题的 Issue 中请求建立私密沟通渠道，切勿在公开正文贴出可利用样本或个人密钥。

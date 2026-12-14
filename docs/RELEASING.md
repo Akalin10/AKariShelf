@@ -1,6 +1,6 @@
-# 版本发布、分支管理与回滚规范
+# 🚢 版本发布、分支管理与回滚规范
 
-## 1. 双仓库与单向发布模型
+## 🔀 1. 双仓库与单向发布模型
 
 - **私有开发仓库（`Akalin10/akarishelf-ios`）**：承担日常开发、特性实验、内部回归测试与规划文档沉淀。
 - **公开发行仓库（`Akalin10/AKariShelf`）**：仅承载通过安全审计、隐私检查和自动化测试门禁的正式代码与发行产物，不继承私有开发分支的未审计提交历史。
@@ -15,7 +15,7 @@ npm test
 npm run public:export -- ../AKariShelf
 ```
 
-## 2. 语义化版本规范（SemVer）
+## 🏷️ 2. 语义化版本规范（SemVer）
 
 | 版本类型 | Tag 格式 | 发行渠道 | 说明 |
 | --- | --- | --- | --- |
@@ -29,14 +29,14 @@ npm run public:export -- ../AKariShelf
 npm run version:bump -- 1.0.0 --build 19
 ```
 
-## 3. 自动发布流水线（`.github/workflows/release.yml`）
+## ⚙️ 3. 自动发布流水线（`.github/workflows/release.yml`）
 
 推送符合 `v*` 模式的标签（或手动触发 `workflow_dispatch`）后，流水线按以下顺序执行：
 1. **质量门禁 Job**：运行 `npm run lint`、`npm run typecheck`、`npm run build`、`npm audit --audit-level=high` 与 Playwright WebKit 全套端到端测试。任一步骤失败立即中止，不生成任何 Release。
 2. **iOS & Web 产物构建 Job**：在 `macos-15` 环境执行 `npm run ios:sync`，编译 Release 版无签名真机 IPA（`AKariShelf-<tag>-unsigned.ipa`）和 Debug 版模拟器 App，拉起 iPhone 模拟器运行真实启动校验并截取启动截图，同时打包静态 Web 产物 `AKariShelf-<tag>-web.zip` 与校验文件 `SHA256SUMS.txt`。
 3. **自动生成 Release**：汇总变更日志、产物校验值与安装说明，自动识别 tag 中是否包含 `-`（如 `-beta` / `-rc`）标记 `prerelease`。
 
-## 4. 发布失败处理与回滚机制
+## ↩️ 4. 发布失败处理与回滚机制
 
 - **发布阶段失败**：由于质量门禁与构建均在创建 Release 之前完成，任意测试或构建失败都不会污染公开 Releases 页面。修复问题后推进新版本或重新打 tag 即可。
 - **已发布版本发现严重缺陷时的回滚**：
