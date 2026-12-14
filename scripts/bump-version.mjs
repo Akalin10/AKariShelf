@@ -12,7 +12,7 @@ if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
 
 const buildIndex = args.indexOf('--build');
 const explicitBuild = buildIndex >= 0 ? Number(args[buildIndex + 1]) : undefined;
-if (buildIndex >= 0 && (!Number.isInteger(explicitBuild) || explicitBuild! < 1)) {
+if (buildIndex >= 0 && (!Number.isInteger(explicitBuild) || explicitBuild < 1)) {
   console.error('--build must be a positive integer');
   process.exit(1);
 }

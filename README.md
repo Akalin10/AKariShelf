@@ -103,7 +103,7 @@
 ### 环境要求
 - Node.js **22+**，npm **10+**
 - 端到端测试：Playwright WebKit（`npx playwright install webkit`）
-- iOS 原生编译：macOS + Xcode 16+
+- iOS 原生编译：macOS + [Xcode 26.0+](https://capacitorjs.com/docs/v8/getting-started/environment-setup)
 
 ### 常用命令
 

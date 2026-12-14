@@ -12,7 +12,10 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   quality-gate:
@@ -21,13 +24,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - name: Verify SemVer tag matches package.json
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
+          TAG="$RELEASE_TAG"
           PKG_VER="v$(node -p "require('./package.json').version")"
           echo "Release tag: $TAG | package.json: $PKG_VER"
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
@@ -55,12 +60,16 @@ jobs:
   build-artifacts:
     name: Build iOS IPA & Web Bundle
     needs: quality-gate
+    permissions:
+      contents: write
     runs-on: macos-15
     timeout-minutes: 35
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -72,7 +81,7 @@ jobs:
       - name: Package static web release bundle
         run: |
           mkdir -p artifacts
-          TAG="${{ inputs.tag || github.ref_name }}"
+          TAG="$RELEASE_TAG"
           (cd dist && zip -qry "../artifacts/AKariShelf-${TAG}-web.zip" .)
       - name: Build unsigned iPhone device application
         run: |
@@ -85,11 +94,13 @@ jobs:
             build 2>&1 | tee artifacts/device-build.log
       - name: Package unsigned IPA
         run: |
-          TAG="${{ inputs.tag || github.ref_name }}"
+          TAG="$RELEASE_TAG"
           mkdir -p build/package/Payload
           ditto build/device/Build/Products/Release-iphoneos/App.app build/package/Payload/AKariShelf.app
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' build/package/Payload/AKariShelf.app/Info.plist
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/package/Payload/AKariShelf.app/Info.plist
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/package/Payload/AKariShelf.app/Info.plist)
+          EXPECTED_VERSION="${TAG#v}"
+          test "$VERSION" = "${EXPECTED_VERSION%%-*}"
           /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' build/package/Payload/AKariShelf.app/Info.plist
           (cd build/package && zip -qry "../../artifacts/AKariShelf-${TAG}-unsigned.ipa" Payload)
       - name: Build & verify in iOS Simulator
@@ -117,7 +128,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          export TAG="${{ inputs.tag || github.ref_name }}"
+          export TAG="$RELEASE_TAG"
           export CHANNEL="Stable"
           PRERELEASE_FLAG=""
           if [[ "$TAG" == *-* ]]; then
@@ -137,6 +148,8 @@ jobs:
               `- **静态网页版**：下载 \`AKariShelf-${tag}-web.zip\`，解压后可用于任意 HTTPS 静态托管。`,
               "- **完整性校验**：所有正式产物均提供 `SHA256SUMS.txt` 校验值。",
               "",
+              `[查看更新日志](https://github.com/${repo}/blob/${tag}/CHANGELOG.md)`,
+              "",
               "### 质量门禁验证",
               "- `npm run lint`、`npm run typecheck`、`npm run build` 通过",
               "- Playwright WebKit 全套端到端回归测试通过",
@@ -146,6 +159,7 @@ jobs:
           '
           gh release create "$TAG" artifacts/* \
             --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
             --title "AKariShelf ${TAG}" \
             --notes-file release-notes.md \
             $PRERELEASE_FLAG

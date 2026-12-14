@@ -7,7 +7,7 @@
 - Node.js **22+**
 - npm **10+**
 - 若需运行端到端浏览器测试：Playwright WebKit（`npx playwright install webkit`）
-- 若需本地打包 iOS 原生工程：macOS + Xcode 16+ + CocoaPods / SwiftPM
+- 若需本地打包 iOS 原生工程：macOS + Xcode 26.0+ + SwiftPM
 
 ## 本地开发流程
 

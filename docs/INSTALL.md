@@ -34,6 +34,8 @@ AKariShelf 提供两种方式在 iPhone / iPad 上使用（要求 **iOS 15.0 或
 
 ## 方式三：使用 Mac + Xcode 源码自签安装
 
+需要 macOS 和 Xcode 26.0 或更新版本。
+
 ```bash
 git clone https://github.com/Akalin10/AKariShelf.git
 cd AKariShelf
@@ -48,4 +50,4 @@ npm run ios:open
 
 ## 方式四：直接作为静态网页运行（非 iOS / 桌面浏览器）
 
-每次 Release 也会附带 `AKariShelf-vX.Y.Z-web.zip`（纯静态 `dist/` 产物），解压后部署到任意 HTTPS 静态服务器或在本地运行 `npm run preview` 即可在浏览器中使用。
+每次 Release 也会附带 `AKariShelf-vX.Y.Z-web.zip`（纯静态 `dist/` 产物），将解压后的文件部署到 HTTPS 站点根目录即可在浏览器中使用。若要本地预览，可在解压目录运行 `python -m http.server 8080 --bind 127.0.0.1`，然后打开 http://127.0.0.1:8080。
