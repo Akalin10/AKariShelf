@@ -1,0 +1,61 @@
+name: Bug 反馈 / Bug Report
+description: 报告 AKariShelf 使用过程中遇到的问题、排版异常或闪退情况
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先查看 [常见问题](../../blob/main/docs/FAQ.md)，并请勿在公开 Issue 中粘贴您的 API 密钥或受版权保护的整本电子书文件。
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 可在「设置 → 关于与隐私」中查看，例如 v1.0.0
+      placeholder: "v1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行环境
+      options:
+        - iPhone / iPad（AltStore / SideStore / Sideloadly 安装）
+        - iPhone / iPad（Xcode 编译安装）
+        - iOS Safari / Web 浏览器
+        - 桌面浏览器（Safari / Chrome / Edge）
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: 系统与设备版本
+      placeholder: "例如：iOS 18.2 / iPhone 15 Pro"
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: 相关书籍格式
+      options:
+        - EPUB
+        - TXT
+        - 与具体书籍无关
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      description: 请尽可能清楚地描述发生前的操作步骤、预期表现与实际表现
+      placeholder: |
+        1. 导入一本 EPUB/TXT 书籍...
+        2. 切换到双语模式 / 翻页...
+        3. 出现...
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图或控制台报错（如有）
+      description: 请确认截图中不包含您的 API 密钥等隐私信息

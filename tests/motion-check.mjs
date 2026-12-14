@@ -1,0 +1,32 @@
+import {webkit,chromium,expect} from '@playwright/test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const engine=process.argv.includes('--webkit')?'webkit':'chromium';
+const browser=await(engine==='webkit'?webkit:chromium).launch({headless:true,...(engine==='chromium'?{channel:'msedge'}:{})});
+const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'}),errors=[],checks=[];
+page.on('pageerror',e=>errors.push(e.message));const ok=label=>{checks.push(label);console.log('PASS',label);};
+try {
+ await page.addInitScript(()=>{const original=File.prototype.arrayBuffer;File.prototype.arrayBuffer=async function(){await new Promise(resolve=>setTimeout(resolve,180));return original.call(this);};});
+ await page.goto('http://127.0.0.1:5173/');await page.locator('input[type=file]').setInputFiles(fileURLToPath(new URL('./semantics.epub',import.meta.url)));
+ await page.locator('.info-banner .import-skeleton').waitFor();assert(await page.getByRole('button',{name:'导入 EPUB'}).isDisabled());ok('Real pending import has indeterminate loading feedback and disables duplicate submission');
+ await page.locator('.book-card-main').click();await page.frameLocator('iframe[title="EPUB 正文"]').locator('h1').waitFor();
+ const aa=page.getByRole('button',{name:'阅读设置',exact:true});await aa.click();await page.waitForFunction(()=>document.querySelector('.presence-root[data-presence="open"] .sheet'));
+ assert.notEqual(await page.locator('.sheet').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+ assert.equal(await page.locator('.sheet .nav-row').count(),0);
+ assert.equal(await page.locator('.sheet-page').evaluate(el=>getComputedStyle(el).animationName),'panel-page-in');ok('Reader appearance sheet retains enter feedback after global settings migration');
+ await page.keyboard.press('Escape');await page.locator('.presence-root[data-presence="exit"]').waitFor({state:'attached'});assert.equal(await page.locator('.presence-root[data-presence="exit"] .sheet').count(),1);
+ assert.equal(await page.locator('.presence-root[data-presence="exit"]').getAttribute('aria-hidden'),'true');
+ assert(await page.locator('.presence-root[data-presence="exit"]').evaluate(el=>el.hasAttribute('inert')&&[...el.querySelectorAll('button,input')].every(control=>control.tabIndex===-1)));await page.locator('.sheet').waitFor({state:'detached'});
+ assert.equal(await aa.evaluate(el=>document.activeElement===el),true);ok('Panel remains for exit transition, then unmounts and restores trigger focus; Escape works');
+ await aa.click();await page.getByRole('slider',{name:'字号'}).waitFor();await page.locator('.sheet-backdrop').click({position:{x:2,y:2}});await aa.click();await page.getByRole('slider',{name:'字号'}).waitFor();await page.waitForTimeout(260);
+ assert.equal(await page.locator('.sheet').count(),1);ok('Rapid close/reopen leaves one fresh interactive settings panel');
+ const preset=page.locator('.preset-card').filter({hasText:'纸张'}),box=await preset.boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForTimeout(120);
+ assert.notEqual(await preset.evaluate(el=>getComputedStyle(el).transform),'none');await page.mouse.up();ok('Preset/button presses provide bounded visual feedback');
+ await page.screenshot({path:fileURLToPath(new URL(`motion-panel-${engine}.png`,import.meta.url))});await page.keyboard.press('Escape');await page.locator('.sheet').waitFor({state:'detached'});
+ await page.getByRole('button',{name:'目录',exact:true}).click();await page.getByRole('dialog',{name:'书籍目录'}).waitFor();await page.keyboard.press('Escape');await page.locator('.toc-panel').waitFor({state:'detached'});ok('TOC shares natural enter/exit lifecycle and keyboard dismissal');
+ await page.emulateMedia({reducedMotion:'reduce'});await aa.click();await page.getByRole('slider',{name:'字号'}).waitFor();
+ assert.equal(await page.locator('.sheet').evaluate(el=>getComputedStyle(el).transitionDuration),'0s');assert.equal(await page.locator('.sheet-page').evaluate(el=>getComputedStyle(el).animationName),'none');
+ await page.keyboard.press('Escape');await page.locator('.sheet').waitFor({state:'detached'});ok('Reduced-motion setting removes animations/transitions and does not leave hidden overlays');
+ assert.deepEqual(errors,[]);
+}finally{await fs.writeFile(new URL(`motion-${engine}-results.json`,import.meta.url),JSON.stringify({engine,checks,errors},null,2));await browser.close();}

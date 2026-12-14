@@ -1,0 +1,26 @@
+AKariShelf Third-Party & Artwork Notice
+=======================================
+
+1. Source Code License
+----------------------
+All original source code in this repository is licensed under the MIT License
+(see the LICENSE file).
+
+2. Brand Icon & Character Artwork Exclusion
+-----------------------------------------
+The application icon and brand artwork files:
+- public/icon.png
+- public/favicon.svg
+- ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+
+feature derivative anime-style character artwork and are NOT covered by the
+MIT License grant. All rights to the underlying character design and artwork
+remain with their respective copyright holders. If you fork, redistribute, or
+publish a derivative version of this project, please replace these icon files
+with your own original artwork.
+
+3. Open Source Dependencies
+---------------------------
+AKariShelf bundles third-party open-source packages (including React,
+Capacitor, JSZip, DOMPurify, and idb-keyval) under their respective licenses
+(MIT / Apache-2.0).

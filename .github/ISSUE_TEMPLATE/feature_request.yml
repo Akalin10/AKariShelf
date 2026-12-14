@@ -1,0 +1,24 @@
+name: 功能建议 / Feature Request
+description: 为 AKariShelf 提出新功能想法或体验改进建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 这个建议希望解决什么问题？
+      description: 描述您在实际阅读中遇到的不便或痛点
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 您期望的交互或方案
+      description: 简述您理想中的使用方式或界面表现
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 补充说明（可选）
+      description: 涉及的具体电子书格式、iOS 场景或参考案例

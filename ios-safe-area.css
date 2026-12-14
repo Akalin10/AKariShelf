@@ -1,0 +1,16 @@
+/* iOS container only: keep the original reader design below system cutouts. */
+.native-ios .shelf {
+  padding-top: calc(18px + env(safe-area-inset-top));
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+.native-ios .book-scope {
+  padding-top: calc(64px + env(safe-area-inset-top));
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+}
+.native-ios .sheet {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom));
+}
+.native-ios .toc-panel {
+  padding-top: calc(22px + env(safe-area-inset-top));
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
